@@ -1,9 +1,154 @@
 {% extends "base.html" %}
 
 {% block links %} 
-    <link rel="stylesheet" href= "{{ url_for('chat.static', filename='css/style.css')}}">
+    <link rel="stylesheet" href= "{{ url_for('chat.static', filename='css/home.css')}}">
 {% endblock %}
 
 {% block content %}
-    <p>Home</p>
+    <header>
+        <div class="header_brand">
+            <img src="{{ url_for('static', filename='images/header_logo.png') }}" alt="header_logo" class="header_logo">
+            <h1 class="logo_title">Chat</h1>
+        </div>
+        
+        <div class="header_actions">
+            <button class="notification_button">
+                <img src="{{ url_for('static', filename='images/notifications.png') }}" alt="Повідомлення">
+            </button>
+
+            <button class="settings_button">
+                <img src="{{ url_for('static', filename='images/settings.png') }}" alt="Налаштування">
+            </button>
+            
+            <button class="header_avatar" type="button">AA</button>
+        </div>
+    </header>
+
+    <div class="messenger">
+        <aside class="chats_sidebar">
+            <div class="chat_search">
+                <div class="search_field">
+                    <img src="{{ url_for('static', filename='images/search.png') }}" class="search_icon" alt="">
+                    <input class="input_search" type="search" placeholder="Пошук чатів...">
+                </div>
+            </div>
+
+            <section class="own_chat">
+                {% if own_chat %}
+                <div class="own_chat_header">
+                    <h3>Ваш чат</h3>
+                    <button class="delete_own_chat"><img src="{{ url_for('static', filename='images/trash.png') }}" alt="Видалити чат"></button>
+                </div>
+                <div class="chat_card">
+                    <div class="chat_avatar">{{ own_chat.name[:2] | upper }}</div>
+                    <div class="chat_info">
+                        <div class="chat_info_header">
+                            <h3>{{ own_chat.name }}</h3>
+                            <p>12m ago</p>
+                        </div>
+                        <p class="chat_last_message">Повідомлень поки немає</p>
+                    </div>
+                </div>
+                {% else %}
+                <button class="create_chat_button">+ Створити чат</button>
+                {% endif %}
+            </section>
+
+            <section class="chats_list">
+                {% for chat in user_chats %}
+                <div class="chat_card">
+                    <div class="chat_avatar">{{ chat.name[:2] | upper }}</div>
+                    <div class="chat_info">
+                        <div class="chat_info_header"> 
+                            <h3>{{ chat.name }}</h3>
+                            <p>12m ago</p>
+                        </div>
+                        <p class="chat_last_message">Повідомлень поки немає</p>
+                    </div>
+                </div>
+                {% endfor %}
+                {#
+                <div class="chat_card">
+                    <div class="chat_avatar">O</div>
+                    <div class="chat_info">
+                        <div class="chat_info_header">   
+                            <h3>Chat2</h3>
+                            <p>67m ago</p>
+                        </div>
+                        <p class="chat_last_message">Повідомлень поки немає</p>
+                    </div>
+                </div> #}
+            </section>
+        </aside>
+
+        <section class="chat_content">
+
+        </section>
+
+        <aside class="users_sidebar">
+
+        </aside>
+    </div>
+
+    <dialog class="modal" id="create_chat_modal">
+        <div class="modal_header">
+            <h3>Створити чат</h3>
+            <button class="modal_close" type="button"><img src="{{ url_for('static', filename='images/cross.png') }}" alt="Закрити"></button>
+        </div>
+        <div class="modal_body">
+            <label for="chat_name">Назва чату</label>
+            <input id="chat_name" type="text" name="chat_name" placeholder="Введіть назву чату" required>
+        </div>
+        <div class="modal_actions">
+            <button class="modal_cancel" type="button">Скасувати</button>
+            <button class="modal_confirm" type="button">Створити</button>
+        </div>
+    </dialog>
+
+    <dialog class="modal" id="delete_chat_modal">
+        <div class="modal_header">
+            <h3>Видалити чат?</h3>
+            <button class="modal_close" type="button"><img src="{{ url_for('static', filename='images/cross.png') }}" alt="Закрити"></button>
+        </div>
+        <div class="modal_body">
+            <p>Ви впевнені, що хочете видалити цей чат? <br> У будь-який момент ви можете створити новий.</p>
+        </div>
+        <div class="modal_actions">
+            <button class="modal_cancel" type="button">Скасувати</button>
+            <button class="modal_confirm" type="button">Видалити</button>
+        </div>
+    </dialog>
+
+    <dialog class="modal" id="join_chat_modal">
+        <div class="modal_header">
+            <h3>Приєднатися до чату?</h3>
+            <button class="modal_close" type="button"><img src="{{ url_for('static', filename='images/cross.png') }}" alt="Закрити"></button>
+        </div>
+        <div class="modal_body">
+            <p>Ви впевнені, що хочете приєднатися до цього чату,</p>
+        </div>
+        <div class="modal_actions">
+            <button class="modal_cancel" type="button">Скасувати</button>
+            <button class="modal_confirm" type="button">Приєднатися</button>
+        </div>
+    </dialog>
+
+
+    <template id="chat_card_template">
+        <div class="chat_card">
+            <div class="chat_avatar"></div>
+            <div class="chat_info">
+                <div class="chat_info_header">   
+                    <h3 class="chat_name"></h3>
+                    <p class="chat_status"></p>
+                </div>
+                <p class="chat_last_message"></p>
+            </div>
+        </div>
+    </template>
+    
+
+
+    <script src="{{ url_for('chat.static', filename='js/home.js') }}"></script>
+
 {% endblock %}

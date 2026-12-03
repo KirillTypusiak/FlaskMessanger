@@ -1,0 +1,478 @@
+
+:root {
+    --accent: #007AFF;
+    --avatar-blue: #469FFA;
+    --background: #FDFDFD;
+    --border: #E5E5E5;
+    --text: #171717;
+    --secondary-text: #595959;
+    --muted-text: #999999;
+}
+
+/* Основная структура */
+
+.messenger {
+    display: grid;
+    /* grid-template-columns: minmax(0, 26.6%) minmax(0, 46.8%) minmax(0, 26.6%); */
+    grid-template-columns: minmax(0, 25%) minmax(0, 50%) minmax(0, 25%);
+    width: 100%;
+    height: calc(100dvh - 50px);
+    background-color: var(--background);
+}
+
+/* Верхняя панель */
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 50px;
+    padding: 0 26px;
+    background-color: var(--background);
+    border-bottom: 1px solid var(--border);
+}
+
+.header_brand {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.header_logo {
+    width: 21px;
+    height: 21px;
+    object-fit: contain;
+}
+
+.logo_title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.header_actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.notification_button,
+.settings_button {
+    width: 22px;
+    height: 22px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.header_actions img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+}
+
+.header_avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: var(--avatar-blue);
+    color: white;
+    border: none;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+/* Левая панель */
+
+.chats_sidebar {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--background);
+    border-right: 1px solid var(--border);
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* Поиск */
+
+.chat_search {
+    padding: 12px 11px 22px;
+    flex-shrink: 0;
+}
+
+.search_field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 18px;
+    border-radius: 8px;
+    height: 36px;
+    background-color: #F2F2F2;
+}
+
+.search_icon {
+    width: 13px;
+    height: 13px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.input_search {
+    border: none;
+    background-color: transparent;
+    width: 100%;
+    min-width: 0;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+}
+
+.input_search::placeholder {
+    color: #8C8C8C;
+}
+
+.search_field:focus-within {
+    box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* Создание чата */
+
+.create_chat_button {
+    width: 100%;
+    height: 34px;
+    background-color: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.create_chat_button:hover {
+    background-color: #EFF6FF;
+}
+
+/* Собственный чат */
+
+.own_chat {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 22px 24px 18px;
+    border-top: 1px solid #DFEAF7;
+    border-bottom: 1px solid #DFEAF7;
+    flex-shrink: 0;
+}
+
+.own_chat_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.own_chat_header h3 {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.delete_own_chat {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: transparent;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s;
+}
+
+.delete_own_chat img {
+    width: 13px;
+    height: 13px;
+    object-fit: contain;
+}
+
+.delete_own_chat:hover {
+    background-color: #EFF6FF;
+}
+
+/* Карточки чатов */
+
+.chat_card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 7px 12px;
+    cursor: pointer;
+    min-width: 0;
+    flex-shrink: 0;
+    transition: background-color 0.15s;
+}
+
+.chat_card:hover {
+    background-color: #EFF6FC;
+}
+
+.own_chat .chat_card {
+    padding: 0;
+    border-radius: 5px;
+}
+
+/* Аватары */
+
+.chat_avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--avatar-blue);
+    color: white;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.own_chat .chat_avatar {
+    background-color: #9854B5;
+}
+
+.chats_list .chat_card:nth-child(5n + 1) .chat_avatar {
+    background-color: #469FFA;
+}
+
+.chats_list .chat_card:nth-child(5n + 2) .chat_avatar {
+    background-color: #9854B5;
+}
+
+.chats_list .chat_card:nth-child(5n + 3) .chat_avatar {
+    background-color: #EB4939;
+}
+
+.chats_list .chat_card:nth-child(5n + 4) .chat_avatar {
+    background-color: #16B99E;
+}
+
+.chats_list .chat_card:nth-child(5n + 5) .chat_avatar {
+    background-color: #30475B;
+}
+
+/* Информация о чате */
+
+.chat_info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+}
+
+.chat_info_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.chat_info_header h3 {
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 19px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.chat_info_header p {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted-text);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+
+.chat_last_message {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+    color: var(--secondary-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Список чатов */
+
+.chats_list {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 0;
+    overflow-y: auto;
+    min-height: 0;
+    flex: 1;
+}
+
+/* Центральная панель */
+
+.chat_content {
+    background-color: var(--background);
+    min-width: 0;
+    min-height: 0;
+}
+
+/* Правая панель */
+
+.users_sidebar {
+    background-color: var(--background);
+    border-left: 1px solid var(--border);
+    min-width: 0;
+    min-height: 0;
+}
+
+
+
+/* Модальные окна */
+
+.modal {
+    margin: auto;
+    width: 400px;
+    max-width: calc(100% - 32px);
+    padding: 20px;
+    background-color: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+}
+
+.modal::backdrop {
+    background-color: rgba(0, 0, 0, 0.25);
+}
+
+.modal_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.modal_header h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #26374D;
+}
+
+.modal_close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.modal_close img {
+    width: 14px;
+    height: 14px;
+    object-fit: contain;
+}
+
+.modal_body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.modal_body label,
+.modal_body p {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--text);
+}
+
+.modal_body input {
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid #D5D5D5;
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+.modal_body input:focus {
+    border-color: var(--accent);
+}
+
+.modal_actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.modal_cancel,
+.modal_confirm {
+    min-height: 32px;
+    padding: 6px 16px;
+    border: 1px solid var(--accent);
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.modal_cancel {
+    background-color: transparent;
+    color: var(--accent);
+}
+
+.modal_confirm {
+    background-color: var(--accent);
+    color: white;
+}
+
+.modal_cancel:hover {
+    background-color: #EFF6FF;
+}
+
+.modal_confirm:hover {
+    background-color: #0068DB;
+}
+
+.search_results_title {
+    padding: 4px 24px 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--secondary-text);
+}
+
+.search_empty {
+    padding: 20px 12px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted-text);
+}

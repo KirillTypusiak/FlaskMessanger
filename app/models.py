@@ -17,6 +17,33 @@ class User(DB.Model, flask_login.UserMixin):
     avatar_path = DB.Column(DB.String)
     is_verified = DB.Column(DB.Boolean, default=False, nullable=False)
     last_verification_sent_at = DB.Column(DB.DateTime, nullable=True)
+
+class Chat(DB.Model):
+    id = DB.Column(DB.Integer, primary_key = True)
+    
+    name = DB.Column(DB.String(100), nullable=False)
+    owner_id = DB.Column(DB.Integer, DB.ForeignKey("user.id"), nullable=False, unique=True, )
+    
+class ChatMember(DB.Model):
+    
+    user_id = DB.Column(
+        DB.Integer,
+        DB.ForeignKey("user.id"),
+        primary_key=True
+    )
+    
+    chat_id = DB.Column(
+        DB.Integer,
+        DB.ForeignKey("chat.id"),
+        primary_key=True
+    )
+    
+    
+    
+    
+    
+    
+    
     
     # chat = DB.relationship(
     #     "Chat",
