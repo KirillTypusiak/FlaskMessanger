@@ -4,7 +4,9 @@ import os
 
 from .settings import main_app
 
-main_app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///data.db"
+# Шлях до бази можна змінити змінною середовища DATABASE_URL
+# (наприклад, тести використовують окрему тимчасову базу)
+main_app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL", "sqlite:///data.db")
 
 DATABASE = flask_sqlalchemy.SQLAlchemy(app = main_app)
 
