@@ -184,3 +184,8 @@ modal_close_buttons.forEach(button => {
         modal.close()
     })
 });
+
+document.querySelector(".message_form").addEventListener('submit', (event) => {
+    event.preventDefault()
+})
+ 
