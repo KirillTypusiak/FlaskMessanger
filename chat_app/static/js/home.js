@@ -1,3 +1,4 @@
+
 const create_button = document.querySelector(".create_chat_button")
 const delete_button = document.querySelector(".delete_own_chat")
 const create_window = document.querySelector("#create_chat_modal")
@@ -184,3 +185,44 @@ modal_close_buttons.forEach(button => {
         modal.close()
     })
 });
+
+const settings_button = document.querySelector(".settings_button")
+const settings_window = document.querySelector("#settings_modal")
+const settings_form = document.querySelector("#settings_form")
+const settings_error = document.querySelector("#settings_error")
+
+settings_button?.addEventListener("click", () => {
+    settings_error.textContent = ""
+    settings_window.showModal()
+})
+
+settings_form.addEventListener("submit", async (event) => {
+    event.preventDefault()
+    settings_error.textContent = ""
+
+    const save_button = settings_form.querySelector(".settings_save")
+    save_button.disabled = true
+
+    try {
+        const response = await fetch("/update_profile", {
+            method: "POST",
+            body: new FormData(settings_form)
+        })
+        const data = await response.json()
+
+        if (response.ok) {
+            settings_window.close()
+            location.reload()
+        }
+        else {
+            settings_error.textContent = data.error
+        }
+    }
+    catch (error) {
+        settings_error.textContent = "Не вдалося зберегти налаштування. Спробуйте ще раз."
+        console.error(error)
+    }
+    finally {
+        save_button.disabled = false
+    }
+})
