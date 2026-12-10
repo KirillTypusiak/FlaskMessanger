@@ -1,7 +1,8 @@
+
 {% extends "base.html" %}
 
 {% block links %} 
-    <link rel="stylesheet" href= "{{ url_for('chat.static', filename='css/home.css')}}">
+    <link rel="stylesheet" href="{{ url_for('chat.static', filename='css/home.css')}}">
 {% endblock %}
 
 {% block content %}
@@ -20,7 +21,7 @@
                 <img src="{{ url_for('static', filename='images/settings.png') }}" alt="Налаштування">
             </button>
             
-            <button class="header_avatar" type="button">AA</button>
+            <button class="header_avatar" type="button">{{ (current_user.first_name[:1] if current_user.first_name else 'A') | upper }}{{ (current_user.last_name[:1] if current_user.last_name else 'A') | upper }}</button>
         </div>
     </header>
 
@@ -67,28 +68,61 @@
                     </div>
                 </div>
                 {% endfor %}
-                {#
-                <div class="chat_card">
-                    <div class="chat_avatar">O</div>
-                    <div class="chat_info">
-                        <div class="chat_info_header">   
-                            <h3>Chat2</h3>
-                            <p>67m ago</p>
-                        </div>
-                        <p class="chat_last_message">Повідомлень поки немає</p>
-                    </div>
-                </div> #}
             </section>
         </aside>
 
         <section class="chat_content">
-
         </section>
 
         <aside class="users_sidebar">
-
         </aside>
     </div>
+
+    <dialog class="settings_modal" id="settings_modal">
+        <form id="settings_form">
+            <div class="settings_header">
+                <h2>Налаштування</h2>
+                <button class="modal_close" type="button">
+                    <img src="{{ url_for('static', filename='images/cross.png') }}" alt="Закрити">
+                </button>
+            </div>
+
+            <section class="profile_image_section">
+                <h3>Зображення профілю</h3>
+                <div class="profile_image_controls">
+                    <div class="profile_preview">
+                        {{ (current_user.first_name[:1] if current_user.first_name else 'A') | upper }}{{ (current_user.last_name[:1] if current_user.last_name else 'A') | upper }}
+                    </div>
+                    <button class="profile_image_button" type="button" > Змінити</button>
+                    <button class="profile_image_button delete_image_button" type="button" > Видалити</button>
+                </div>
+            </section>
+
+            <div class="settings_fields">
+                <div class="settings_field">
+                    <label for="profile_first_name">Ім’я</label>
+                    <input id="profile_first_name" name="first_name" type="text" maxlength="100" value="{{ current_user.first_name or '' }}" required>
+                </div>
+
+                <div class="settings_field">
+                    <label for="profile_last_name">Прізвище</label>
+                    <input id="profile_last_name" name="last_name" type="text" maxlength="100" value="{{ current_user.last_name or '' }}" required>
+                </div>
+
+                <div class="settings_field">
+                    <label for="profile_username">Ім’я користувача</label>
+                    <input id="profile_username" name="username" type="text" maxlength="50" value="{{ current_user.username or '' }}" required>
+                </div>
+            </div>
+
+            <p class="settings_error" id="settings_error"></p>
+
+            <div class="settings_actions">
+                <button class="settings_cancel" type="button">Скасувати</button>
+                <button class="settings_save" type="submit">Зберегти</button>
+            </div>
+        </form>
+    </dialog>
 
     <dialog class="modal" id="create_chat_modal">
         <div class="modal_header">
@@ -133,7 +167,6 @@
         </div>
     </dialog>
 
-
     <template id="chat_card_template">
         <div class="chat_card">
             <div class="chat_avatar"></div>
@@ -146,8 +179,6 @@
             </div>
         </div>
     </template>
-    
-
 
     <script src="{{ url_for('chat.static', filename='js/home.js') }}"></script>
 

@@ -1,3 +1,4 @@
+
 from flask import render_template
 import flask
 from ..app import chat_app_blueprint
@@ -9,6 +10,8 @@ from ..tokens import generate_token
 from ..email_sender import send_verification_email
 from datetime import datetime, timezone
 import smtplib
+from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 
 
 @chat_app_blueprint.route("/reg", methods=["GET", "POST"])
@@ -64,7 +67,6 @@ def render_registration():
             
             flask.session["pending_user_id"] = user.id
             
-            
             token = generate_token(user.id)
             access_url = flask.url_for("chat.verify_email", token=token, _external=True)
             
@@ -85,8 +87,6 @@ def render_registration():
             return flask.render_template("register.html", **data)
         
     return render_template("register.html")
-
-
 
 
 @chat_app_blueprint.route("/login", methods=["POST", "GET"])
@@ -125,3 +125,28 @@ def render_auth():
                 email=email
             ), 403
             
+
+@chat_app_blueprint.route("/update_profile", methods=["POST"])
+@flask_login.login_required
+def update_profile():
+    first_name = flask.request.form.get("first_name", "").strip()
+    last_name = flask.request.form.get("last_name", "").strip()
+    username = flask.request.form.get("username", "").strip()
+
+    if not first_name or not last_name or not username:
+        return flask.jsonify({"error": "Заповніть усі поля."})
+
+    user = User.query.filter_by(username=username).first()
+
+    if user is not None and user.id != flask_login.current_user.id:
+        return flask.jsonify({"error": "Це ім'я користувача вже зайняте."})
+
+    current_user = User.query.get(flask_login.current_user.id)
+
+    current_user.first_name = first_name
+    current_user.last_name = last_name
+    current_user.username = username
+
+    DATABASE.session.commit()
+
+    return flask.jsonify({"success": True})
