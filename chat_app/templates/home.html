@@ -5,6 +5,9 @@
 {% endblock %}
 
 {% block content %}
+    {% set colors = ["#469FFA", "#8B5CF6", "#10B981", "#F59E0B", "#EC4899", "#EF4444", "#6366F1", "#14B8A6"] %}
+    {% set avatar_color = colors[current_user.id % (colors | length)] %}
+
     <header>
         <div class="header_brand">
             <img src="{{ url_for('static', filename='images/header_logo.png') }}" alt="header_logo" class="header_logo">
@@ -20,7 +23,13 @@
                 <img src="{{ url_for('static', filename='images/settings.png') }}" alt="Налаштування">
             </button>
             
-            <button class="header_avatar" type="button">AA</button>
+            <button class="header_avatar" type="button" style="background-color: {{ avatar_color }};">
+                {% if current_user.avatar_path %}
+                <img src="{{ url_for('static', filename=current_user.avatar_path) }}">
+                {% else %}
+                {{ (current_user.first_name or "A")[:1] | upper }}{{ (current_user.last_name or "A")[:1] | upper }}
+                {% endif %}
+            </button>
         </div>
     </header>
 
@@ -67,17 +76,6 @@
                     </div>
                 </div>
                 {% endfor %}
-                {#
-                <div class="chat_card">
-                    <div class="chat_avatar">O</div>
-                    <div class="chat_info">
-                        <div class="chat_info_header">   
-                            <h3>Chat2</h3>
-                            <p>67m ago</p>
-                        </div>
-                        <p class="chat_last_message">Повідомлень поки немає</p>
-                    </div>
-                </div> #}
             </section>
         </aside>
 
@@ -131,6 +129,66 @@
             <button class="modal_cancel" type="button">Скасувати</button>
             <button class="modal_confirm" type="button">Приєднатися</button>
         </div>
+    </dialog>
+
+    <dialog class="modal" id="delete_account_modal">
+        <div class="modal_header">
+            <h3>Видалити аккаунт?</h3>
+            <button class="modal_close" type="button"><img src="{{ url_for('static', filename='images/cross.png') }}" alt="Закрити"></button>
+        </div>
+        <div class="modal_body">
+            <p>Ви впевнені, що хочете видалити цей аккаунт? <br> Цю дію неможливо скасувати.</p>
+        </div>
+        <div class="modal_actions">
+            <button class="modal_cancel" type="button">Скасувати</button>
+            <button class="modal_confirm" type="button">Видалити</button>
+        </div>
+    </dialog>
+
+    <dialog class="modal" id="settings_modal">
+        <div class="modal_header">
+            <h3>Налаштування</h3>
+            <button class="modal_close" type="button"><img src="{{ url_for('static', filename='images/cross.png') }}" alt="Закрити"></button>
+        </div>
+        <form action="" id="settings_form" method="post" class="settings_form">
+            <div class="profile_image">
+                <h3>Зображення профілю</h3>
+                <button class="header_avatar" type="button" style="background-color: {{ avatar_color }};">
+                    {% if current_user.avatar_path %}
+                    <img src="{{ url_for('static', filename=current_user.avatar_path) }}">
+                    {% else %}
+                    {{ (current_user.first_name or "A")[:1] | upper }}{{ (current_user.last_name or "A")[:1] | upper }}
+                    {% endif %}
+                </button>
+                <input type="file" accept="image/*" hidden id="image_input">
+                <button type="button" class="load_image">Замінити</button>
+                <button type="button" class="delete_image" {% if not current_user.avatar_path %}disabled{% endif %}>Видалити</button>
+            </div>
+            <div class="modal_body">
+                <label for="user_first_name">Ім'я</label>
+                <input type="text" id="user_first_name" name="user_first_name" value="{{ current_user.first_name or '' }}" required>
+                <label for="user_last_name">Прізвище</label>
+                <input type="text" id="user_last_name" name="user_last_name" value="{{ current_user.last_name or '' }}" required>
+                <label for="username">Ім'я користувача</label>
+                <input type="text" id="username" name="username" value="{{ '@' ~ current_user.username or '' }}" required>
+                <label for="gender">Стать</label>
+                <select name="gender" id="gender" required>
+                    <option value="" {% if current_user.gender is sameas none %}selected{% endif %}>Оберіть стать</option>
+                    <option value="1" {% if current_user.gender is sameas true %}selected{% endif %}>Чоловіча</option>
+                    <option value="0" {% if current_user.gender is sameas false %}selected{% endif %}>Жіноча</option>
+                </select>
+                <label for="birthdate">Вік</label>
+                <input type="date" id="birthdate" name="birthdate" value="{{ current_user.birth_date.isoformat() if current_user.birth_date else '' }}" required>
+            </div>
+            <div class="delete_account_block">
+                <img src="{{ url_for('static', filename='images/trash.png') }}" alt="">
+                <p>Видалити аккаунт</p>
+            </div>
+            <div class="modal_actions">
+                <button class="modal_cancel" type="button">Скасувати</button>
+                <button class="modal_confirm" type="submit">Зберегти</button>
+            </div>
+        </form>
     </dialog>
 
 

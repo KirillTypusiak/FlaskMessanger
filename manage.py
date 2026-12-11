@@ -1,8 +1,13 @@
 from app.settings import main_app
+import dotenv
+
+dotenv.load_dotenv("FLASK_APP")
+
 import app.urls
 import app.database
 import app.models
 import app.login
+
 
 def main():
     try:

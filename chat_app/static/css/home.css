@@ -476,3 +476,234 @@ header {
     font-size: 13px;
     color: var(--muted-text);
 }
+
+/* Окно настроек */
+
+#settings_modal {
+    width: 440px;
+    box-sizing: border-box;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    padding: 24px;
+}
+
+#settings_modal .modal_header {
+    margin-bottom: 24px;
+}
+
+.settings_form {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Изображение профиля */
+
+.profile_image {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 22px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.profile_image h3 {
+    width: 100%;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 2px;
+}
+
+.profile_image .header_avatar {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    font-size: 22px;
+    font-weight: 400;
+    margin-right: 4px;
+    overflow: hidden;
+    padding: 0;
+}
+
+.profile_image button:not(.header_avatar) {
+    min-height: 32px;
+    padding: 6px 14px;
+    border: 1px solid var(--accent);
+    border-radius: 5px;
+    background-color: transparent;
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.profile_image button:not(.header_avatar):hover {
+    background-color: #EFF6FF;
+}
+
+/* Кнопка удаления аватарки */
+
+.profile_image button:last-child {
+    color: #EB4939;
+    border-color: #EB4939;
+}
+
+.profile_image button:last-child:hover {
+    background-color: #FFF0EF;
+}
+
+/* Поля настроек */
+
+#settings_modal .modal_body {
+    gap: 8px;
+}
+
+#settings_modal .modal_body label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+}
+
+#settings_modal .modal_body input,
+#settings_modal .modal_body select {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+    padding: 0 12px;
+    margin-bottom: 8px;
+    border: 1px solid #D5D5D5;
+    border-radius: 5px;
+    background-color: white;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+}
+
+#settings_modal .modal_body input:focus,
+#settings_modal .modal_body select:focus {
+    border-color: var(--accent);
+}
+
+/* Выбор пола */
+
+#settings_modal select {
+    cursor: pointer;
+    appearance: none;
+    padding-right: 32px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1L6 6L11 1' fill='none' stroke='%23595959' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+}
+
+/* Дата рождения */
+
+#settings_modal input[type="date"] {
+    color-scheme: light;
+    cursor: pointer;
+}
+
+#settings_modal input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.65;
+}
+
+/* Удаление аккаунта */
+
+.delete_account_block {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 16px 0;
+    border-top: 1px solid var(--border);
+    cursor: pointer;
+    color: #EB4939;
+}
+
+.delete_account_block img {
+    width: 15px;
+    height: 15px;
+    object-fit: contain;
+    filter: brightness(0) saturate(100%) invert(36%)
+            sepia(95%) saturate(1845%) hue-rotate(338deg)
+            brightness(97%) contrast(90%);
+}
+
+.delete_account_block p {
+    font-size: 13px;
+    font-weight: 500;
+    color: inherit;
+}
+
+.delete_account_block:hover p {
+    text-decoration: underline;
+}
+
+/* Нижние кнопки */
+
+#settings_modal .modal_actions {
+    margin-top: 4px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+#settings_modal .modal_cancel,
+#settings_modal .modal_confirm {
+    min-height: 34px;
+    min-width: 100px;
+}
+
+#settings_modal button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Поддержка будущих изображений аватарок */
+
+.header_avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    padding: 0;
+}
+
+.header_avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.delete_image:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Адаптация для маленьких экранов */
+
+@media (max-width: 480px) {
+    #settings_modal {
+        padding: 18px;
+    }
+
+    .profile_image {
+        gap: 8px;
+    }
+
+    .profile_image .header_avatar {
+        width: 52px;
+        height: 52px;
+        font-size: 18px;
+    }
+
+    .profile_image button:not(.header_avatar) {
+        padding: 6px 10px;
+    }
+}

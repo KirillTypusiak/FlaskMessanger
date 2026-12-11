@@ -1,5 +1,6 @@
 import flask_login
 from app.database import DATABASE as DB
+from datetime import datetime, timezone
 
 class User(DB.Model, flask_login.UserMixin):
     __table_args__ = {"sqlite_autoincrement": True}
@@ -17,12 +18,36 @@ class User(DB.Model, flask_login.UserMixin):
     avatar_path = DB.Column(DB.String)
     is_verified = DB.Column(DB.Boolean, default=False, nullable=False)
     last_verification_sent_at = DB.Column(DB.DateTime, nullable=True)
+    
+    chats = DB.relationship(
+        "Chat",
+        back_populates = "users",
+        secondary = "chat_member"
+    )
+    
+    messages = DB.relationship(
+        "Message",
+        back_populates = "user",
+        uselist = True
+    )
 
 class Chat(DB.Model):
     id = DB.Column(DB.Integer, primary_key = True)
     
     name = DB.Column(DB.String(100), nullable=False)
     owner_id = DB.Column(DB.Integer, DB.ForeignKey("user.id"), nullable=False, unique=True, )
+    
+    users = DB.relationship(
+        "User",
+        back_populates = "chats",
+        secondary = "chat_member"
+    )
+    
+    messages = DB.relationship(
+        "Message",
+        back_populates="chat",
+        cascade="all, delete-orphan"
+    )
     
 class ChatMember(DB.Model):
     
@@ -38,50 +63,31 @@ class ChatMember(DB.Model):
         primary_key=True
     )
     
+class Message(DB.Model):
     
+    id = DB.Column(DB.Integer, primary_key = True)
+    content = DB.Column(DB.Text, nullable=False)
     
+    user_id = DB.Column(
+        DB.Integer, 
+        DB.ForeignKey("user.id", name="fk_message_user_id", ondelete="SET NULL"),
+    )
     
+    chat_id = DB.Column(
+        DB.Integer, 
+        DB.ForeignKey("chat.id", ondelete="CASCADE"), 
+        nullable = False
+    )
     
+    created_at = DB.Column(
+        DB.DateTime,
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc)
+    )
     
+    user = DB.relationship(
+        "User",
+        back_populates="messages"
+    )
     
-    
-    # chat = DB.relationship(
-    #     "Chat",
-    #     back_populates = "user",
-    #     uselist = False
-    # )
-    
-    # messages = DB.relationship(
-    #     "Message",
-    #     back_populates = "user",
-    #     uselist = True
-    # )
-    
-# class Chat(DB.Model):
-#     id = DB.Column(DB.Integer, primary_key = True)
-#     title = DB.Column(DB.String)
-    
-#     user_id = DB.Column(
-#         DB.Integer, 
-#         DB.ForeignKey("user.id", name="fk_chat_user_id")
-#     )
-    
-#     user = DB.relationship(
-#         "User",
-#         back_populates = "chat"
-#     )
-
-
-# class Message(DB.Model):
-#     id = DB.Column(DB.Integer, primary_key = True)
-#     content = DB.Column(DB.String)
-    
-#     user_id = DB.Column(
-#         DB.Integer, 
-#         DB.ForeignKey("user.id", name="fk_message_user_id")
-#     )
-    
-#     user = DB.relationship(
-#         "User",
-#         back_populates = "messages"
-#     )
+    chat = DB.relationship("Chat", back_populates="messages")

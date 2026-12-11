@@ -6,11 +6,24 @@ const chat_name_input = document.querySelector("#chat_name")
 
 const search_chat_input = document.querySelector(".input_search")
 
+const image_input = document.getElementById("image_input")
+const load_image_button = document.querySelector(".load_image")
+const delete_image_button = document.querySelector(".delete_image")
+
 const modal_confirm_button_create = create_window.querySelector(".modal_confirm")
 const modal_confirm_button_delete = delete_window.querySelector(".modal_confirm")
 
+const delete_account_modal = document.getElementById("delete_account_modal")
+const delete_account_button = document.querySelector(".delete_account_block")
+const delete_account_confirm = delete_account_modal.querySelector(".modal_confirm")
+
 const chat_template = document.querySelector("#chat_card_template")
 const chats_list = document.querySelector(".chats_list")
+
+const settings_modal = document.getElementById("settings_modal")
+const settings_button = document.querySelector(".settings_button")
+
+const settings_form = document.getElementById("settings_form")
 
 const join_window = document.querySelector("#join_chat_modal")
 let selected_chat_id = null
@@ -57,6 +70,126 @@ function renderSearchResults(chats) {
     });
 }
 
+delete_image_button.addEventListener('click', async () => {
+    try{
+        const response = await fetch("/delete_avatar", {
+            method: "POST"
+        })
+        if(response.ok) {
+            location.reload()
+        }
+        else{
+            const data = await response.json()
+            alert(data.error)
+        }
+    }
+    catch(err) {
+        console.error(err)
+        alert("Сталася помилка. Спробуйте ще раз.")
+    }
+})
+
+image_input.addEventListener('change', async () => {
+    try{
+        const file = image_input.files[0]
+
+        if (!file) {
+            return
+        }
+
+        const data = new FormData()
+        data.append("avatar", file)
+
+        const response = await fetch("/upload_avatar", {
+            method: "POST",
+            body: data
+        })
+
+        if(response.ok) {
+            location.reload()
+        }
+        else{
+            const data = await response.json()
+            alert(data.error)
+        }
+    }
+    catch(err) {
+        console.error(err)
+        alert("Сталася помилка. Спробуйте ще раз.")
+    }
+    finally{
+        image_input.value = ""
+    }
+})
+
+load_image_button.addEventListener('click', () => {
+    image_input.click()
+})
+
+delete_account_confirm.addEventListener('click', async () => {
+    delete_account_confirm.disabled = true
+    try{
+        const response = await fetch("/delete_account", {
+            method: "POST"
+        })
+        if(response.ok) {
+            delete_account_modal.close()
+            location.href = "/login"
+        }
+        else{
+            const data = await response.json()
+            alert(data.error)
+        }
+    }
+    catch(err) {
+        console.error(err)
+        alert("Сталася помилка. Спробуйте ще раз.")
+    }
+    finally{
+        delete_account_confirm.disabled = false
+    }
+})
+
+delete_account_button.addEventListener('click', () => {
+    delete_account_modal.showModal()
+})
+
+settings_form.addEventListener('submit', async (event) => {
+    event.preventDefault()
+    const data = new FormData(settings_form)
+
+    const user_data = Object.fromEntries(data)
+
+    const result = JSON.stringify(user_data)
+
+    try{
+        const response = await fetch("/update_profile", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: result
+        })
+
+        if(response.ok) {
+            settings_modal.close()
+            location.reload()
+        }
+        else{
+            const data = await response.json()
+            alert(data.error)
+        }
+    }
+    catch(err) {
+        console.error(err)
+        alert("Сталася помилка. Спробуйте ще раз.")
+    }
+})
+
+settings_button.addEventListener('click', () => {
+    settings_modal.showModal()
+})
+
 join_confirm_button.addEventListener('click', async () => {
     if (!selected_chat_id) {
         return
@@ -78,11 +211,12 @@ join_confirm_button.addEventListener('click', async () => {
         }
         else{
             const data = await response.json()
-            console.error(data.error)
+            alert(data.error)
         }
     }
     catch(err) {
         console.error(err)
+        alert("Сталася помилка. Спробуйте ще раз.")
     }
     finally {
         join_confirm_button.disabled = false
@@ -96,19 +230,20 @@ modal_confirm_button_delete.addEventListener('click', async () => {
             method: "POST"
         })
         if(response.ok) {
-            create_window.close()
+            delete_window.close()
             location.reload()
         }
         else{
             const data = await response.json()
-            console.error(data.error)
+            alert(data.error)
         }
     }
     catch(err) {
         console.error(err)
+        alert("Сталася помилка. Спробуйте ще раз.")
     }
     finally{
-        modal_confirm_button_create.disabled = false
+        modal_confirm_button_delete.disabled = false
     }
 })
 
@@ -135,11 +270,12 @@ modal_confirm_button_create.addEventListener('click', async () => {
         }
         else{
             const data = await response.json()
-            console.error(data.error)
+            alert(data.error)
         }
     }
     catch(err) {
         console.error(err)
+        alert("Сталася помилка. Спробуйте ще раз.")
     }
     finally{
         modal_confirm_button_create.disabled = false
@@ -159,11 +295,12 @@ search_chat_input.addEventListener('input', async () => {
             renderSearchResults(data.chats)
         }
         else{
-            console.error(data.error)
+            alert(data.error)
         }
     }
     catch(err){
         console.error(err)
+        alert("Сталася помилка. Спробуйте ще раз.")
     }
 })
 
