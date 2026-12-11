@@ -1,1 +1,1 @@
-from . import auth, verification, home, chats
+from . import auth, verification, home, chats, settings

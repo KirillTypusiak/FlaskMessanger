@@ -1,0 +1,298 @@
+/* Модальне вікно налаштувань (кольори - з :root у home.css) */
+
+.settings_modal {
+    width: 360px;
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.settings_modal::-webkit-scrollbar {
+    display: none;
+}
+
+.settings_header {
+    margin-bottom: 0;
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.settings_header h3 {
+    font-size: 17px;
+    color: var(--text);
+}
+
+.settings_section {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.settings_label,
+.settings_field label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+}
+
+/* Аватар */
+
+.settings_avatar_row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.settings_avatar {
+    width: 52px;
+    height: 52px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background-color: var(--avatar-blue);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 500;
+    flex-shrink: 0;
+}
+
+.settings_avatar_button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 6px;
+    background-color: white;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.settings_avatar_button svg,
+.settings_delete_account svg,
+.settings_select svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+
+.settings_avatar_change {
+    border: 1px solid var(--accent);
+    color: var(--accent);
+}
+
+.settings_avatar_change:hover {
+    background-color: #EFF6FF;
+}
+
+.settings_avatar_delete {
+    border: 1px solid var(--border);
+    color: #A3A3A3;
+}
+
+.settings_avatar_delete:disabled {
+    cursor: default;
+}
+
+/* Поля */
+
+.settings_fields {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.settings_field input[type="text"],
+.settings_input_box,
+.settings_select {
+    width: 100%;
+    height: 36px;
+    border: 1px solid #D5D5D5;
+    border-radius: 6px;
+    background-color: white;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text);
+}
+
+.settings_field input[type="text"] {
+    padding: 0 12px;
+    outline: none;
+}
+
+.settings_field input::placeholder {
+    color: var(--muted-text);
+}
+
+.settings_field input[type="text"]:focus,
+.settings_input_box:focus-within,
+.settings_select:focus-within {
+    border-color: var(--accent);
+}
+
+/* Поле з "@" на початку */
+.settings_input_box {
+    display: flex;
+    align-items: center;
+    padding-left: 12px;
+}
+
+.settings_input_prefix {
+    color: var(--text);
+}
+
+.settings_input_box input[type="text"] {
+    height: 100%;
+    padding-left: 1px;
+    border: none;
+}
+
+/* Випадаючий список і поле дати */
+.settings_select {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.settings_select select {
+    width: 100%;
+    height: 100%;
+    padding: 0 36px 0 12px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    appearance: none;
+    outline: none;
+    cursor: pointer;
+}
+
+/* Сірий текст, поки стать не обрано */
+.settings_select select.is_empty {
+    color: var(--muted-text);
+}
+
+.settings_select select option {
+    color: var(--text);
+}
+
+.settings_chevron {
+    position: absolute;
+    right: 12px;
+    pointer-events: none;
+    color: var(--secondary-text);
+}
+
+.settings_date {
+    gap: 8px;
+    padding: 0 36px 0 12px;
+    cursor: pointer;
+}
+
+.settings_calendar {
+    color: var(--text);
+}
+
+.settings_date_text {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.settings_date_text.is_empty {
+    color: var(--muted-text);
+}
+
+/* Справжнє поле дати невидиме - відкривається календар по кліку на рядок */
+.settings_date input[type="date"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    border: none;
+    cursor: pointer;
+}
+
+.settings_date input[type="date"]::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+
+/* Помилки */
+
+.settings_error {
+    display: none;
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 16px;
+    color: #E5484D;
+}
+
+.settings_error:not(:empty) {
+    display: block;
+}
+
+.settings_field.has_error input[type="text"],
+.settings_field.has_error .settings_input_box,
+.settings_field.has_error .settings_select {
+    border-color: #E5484D;
+}
+
+.settings_error_common {
+    margin: 10px 16px 0;
+}
+
+/* Видалити акаунт */
+
+.settings_delete_account {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.settings_delete_account:hover {
+    color: #E5484D;
+}
+
+/* Кнопки внизу */
+
+.settings_actions {
+    margin-top: 0;
+    padding: 14px 16px 16px;
+}
+
+.settings_actions .modal_cancel,
+.settings_actions .modal_confirm {
+    min-height: 36px;
+    padding: 6px 18px;
+    border-radius: 6px;
+}
+
+.settings_actions .modal_confirm:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
