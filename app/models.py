@@ -91,3 +91,5 @@ class Message(DB.Model):
     )
     
     chat = DB.relationship("Chat", back_populates="messages")
+    
+    is_pinned = DB.Column(DB.Boolean, nullable=False, default=False, server_default=DB.false())

@@ -1,13 +1,11 @@
 from flask import render_template
+import flask
 from ..app import chat_app_blueprint
 import flask_login
-from app.models import Chat, ChatMember
+from app.models import Chat, ChatMember, Message
 from app.database import DATABASE
 
-
-@chat_app_blueprint.route("/")
-@flask_login.login_required
-def render_home():
+def get_chat_data():
     user_id = flask_login.current_user.id
     own_chat = Chat.query.filter_by(owner_id = user_id).first()
     
@@ -19,6 +17,43 @@ def render_home():
         chat = DATABASE.session.get(Chat, member.chat_id)
         if chat is not None and chat.owner_id != user_id:
             user_chats.append(chat)
+    return own_chat, user_chats
+    
+
+@chat_app_blueprint.route("/")
+@flask_login.login_required
+def render_home():
+    own_chat, user_chats = get_chat_data()
             
     return render_template("home.html", own_chat=own_chat, user_chats=user_chats)
 
+@chat_app_blueprint.route("/chats/<int:chat_id>/")
+@flask_login.login_required
+def chat_page(chat_id):
+    chat = DATABASE.session.get(Chat, chat_id)
+    own_chat, user_chats = get_chat_data()
+    user_id = flask_login.current_user.id
+    
+    if chat is None:
+        return flask.abort(404)
+        
+    member = ChatMember.query.filter_by(user_id=user_id, chat_id=chat_id).first()
+    
+    if member is None:
+        return flask.abort(403)
+    
+    messages = (Message.query.filter_by(chat_id=chat_id).order_by(Message.created_at).all())
+    
+    messages_data = []
+    for message in messages:
+        messages_data.append({
+            "author": f"{message.user.first_name or ''} {message.user.last_name or ''}" if message.user else "Видалений користувач",
+            "text": message.content,
+            "created_at": message.created_at.isoformat() + "Z",
+            "user_id": message.user_id,
+            "is_pinned": message.is_pinned
+        })
+
+    print(messages_data)
+    
+    return render_template("home.html", active_chat=chat, user_chats=user_chats, own_chat=own_chat, messages_data=messages_data)

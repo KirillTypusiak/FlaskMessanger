@@ -1,10 +1,13 @@
 import flask
 import os
 from datetime import timedelta
+from flask_socketio import SocketIO
 
 main_app = flask.Flask(
     import_name = "app",
 )
+
+socket_server = SocketIO(main_app)
 
 main_app.config["MAX_CONTENT_LENGTH"] = 6 * 1024 * 1024
 @main_app.errorhandler(413)

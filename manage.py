@@ -1,4 +1,4 @@
-from app.settings import main_app
+from app.settings import socket_server, main_app
 import dotenv
 
 dotenv.load_dotenv("FLASK_APP")
@@ -8,11 +8,11 @@ import app.database
 import app.models
 import app.login
 
-
 def main():
     try:
         
-        main_app.run(
+        socket_server.run(
+            main_app,
             port = 8000,
             debug = True,
         )

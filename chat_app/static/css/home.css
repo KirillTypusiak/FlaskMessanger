@@ -707,3 +707,241 @@ header {
         padding: 6px 10px;
     }
 }
+
+
+
+/* new */
+
+/* Чат */
+
+.chat_content {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--background);
+    min-width: 0;
+    min-height: 0;
+}
+
+.chat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+/* Шапка чата */
+
+.chat_header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 57px;
+    padding: 0 20px 0 28px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+}
+
+.chat_name_header {
+    min-width: 0;
+    margin: 0 auto 0 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.chat_header button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s;
+}
+
+.chat_header button:hover {
+    background-color: #F0F0F0;
+}
+
+.chat_header img {
+    width: 18px;
+    height: 18px;
+}
+
+/* Лента сообщений */
+
+.messages_container {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.message {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+.message_own {
+    background-color: #F2F7FE;
+}
+
+.message_avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: var(--avatar-blue);
+    color: white;
+    font-size: 16px;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.message_avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.message_content {
+    flex: 1;
+    min-width: 0;
+}
+
+.message_info {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.message_author {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+}
+
+.message_time {
+    font-size: 12px;
+    font-weight: 400;
+    color: #ABABAB;
+}
+
+.message_text {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.45;
+    color: #404040;
+    overflow-wrap: anywhere;
+}
+
+/* Поле ввода */
+
+.message_input_container {
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+}
+
+.message_form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.message_form button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.message_form button img {
+    width: 20px;
+    height: 20px;
+}
+
+.message_input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 10px;
+    background-color: #F4F4F4;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--text);
+}
+
+.message_input::placeholder {
+    color: var(--muted-text);
+}
+
+.message_input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.message_form .send_button {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background-color: var(--accent);
+    transition: background-color 0.15s;
+}
+
+.message_form .send_button:hover {
+    background-color: #0066DD;
+}
+
+.message_form .send_button img {
+    width: 18px;
+    height: 18px;
+}
+
+.chat_link {
+    text-decoration: none;
+    color: inherit;
+}
+
+.system_message {
+    align-self: center;
+    width: fit-content;
+    max-width: 80%;
+    margin: 8px auto;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.05);
+    color: #7a7f87;
+    font-size: 12px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}

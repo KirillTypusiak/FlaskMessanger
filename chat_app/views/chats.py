@@ -10,6 +10,7 @@ from PIL import Image, UnidentifiedImageError
 from PIL import ImageOps
 import uuid
 from pathlib import Path
+from app.settings import socket_server
 
 @chat_app_blueprint.route("/create_chat", methods=["POST"])
 @flask_login.login_required
@@ -150,8 +151,25 @@ def join_chat():
             }), 409
             
         participant = ChatMember(user_id=user_id, chat_id=chat_id)
+        message = Message(
+            content=f"{flask_login.current_user.first_name or ''} {flask_login.current_user.last_name or ''} вступив в чат",
+            is_pinned = True,
+            user_id=user_id,
+            chat_id=chat_id
+            )
+        DATABASE.session.add(message)
         DATABASE.session.add(participant)
         DATABASE.session.commit()
+        
+        join_data = {
+            "author": f"{flask_login.current_user.first_name or ''} {flask_login.current_user.last_name or ''}", 
+            "text": message.content, 
+            "created_at": message.created_at.isoformat() + "Z", 
+            "user_id": user_id, 
+            "is_pinned": True
+        }
+        
+        socket_server.emit("new_message", join_data, to=str(chat_id))
         
         return flask.jsonify({
                 "success": True
