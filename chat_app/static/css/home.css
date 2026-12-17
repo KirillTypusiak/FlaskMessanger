@@ -945,3 +945,100 @@ header {
     text-align: center;
     overflow-wrap: anywhere;
 }
+
+#search_message_bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    background: #fff;
+}
+
+/* без этого display: flex перебивает атрибут hidden */
+#search_message_bar[hidden] {
+    display: none;
+}
+
+#search_message_input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.05);
+    font-size: 14px;
+    outline: none;
+}
+
+#search_message_input:focus {
+    background: rgba(0, 0, 0, 0.08);
+}
+
+#search_message_counter {
+    font-size: 12px;
+    color: #7a7f87;
+    white-space: nowrap;
+}
+
+#search_message_bar button {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #7a7f87;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#search_message_bar button:hover {
+    background: rgba(0, 0, 0, 0.06);
+}
+
+mark {
+    background: #fff3a3;
+    color: #1f2933;
+    border-radius: 3px;
+    padding: 0 2px;
+}
+
+.message_current mark {
+    background: #ffb020;
+}
+
+.message_current .message_text {
+    outline: 2px solid #ffb020;
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* чтобы кнопка позиционировалась относительно чата */
+.chat {
+    position: relative;
+}
+
+#scroll_bottom_button {
+    position: absolute;
+    right: 24px;
+    bottom: 90px;            /* высота поля ввода + отступ, подбери под себя */
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    background: #fff;
+    color: #7a7f87;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    z-index: 5;
+}
+
+#scroll_bottom_button:hover {
+    color: #469FFA;
+}
+
+/* без этого display, если зададут, перебьёт hidden */
+#scroll_bottom_button[hidden] {
+    display: none;
+}

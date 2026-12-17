@@ -11,6 +11,7 @@ from PIL import ImageOps
 import uuid
 from pathlib import Path
 from app.settings import socket_server
+from ..sockets import notify_participants
 
 @chat_app_blueprint.route("/create_chat", methods=["POST"])
 @flask_login.login_required
@@ -161,6 +162,8 @@ def join_chat():
         DATABASE.session.add(participant)
         DATABASE.session.commit()
         
+        notify_participants(chat_id, message)
+        
         join_data = {
             "author": f"{flask_login.current_user.first_name or ''} {flask_login.current_user.last_name or ''}", 
             "text": message.content, 
@@ -170,6 +173,7 @@ def join_chat():
         }
         
         socket_server.emit("new_message", join_data, to=str(chat_id))
+        socket_server.emit("you_joined", {"chat_id": chat_id, "name": chat.name}, to=f"user_{user_id}")
         
         return flask.jsonify({
                 "success": True

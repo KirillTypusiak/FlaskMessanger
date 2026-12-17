@@ -18,14 +18,22 @@ def get_chat_data():
         if chat is not None and chat.owner_id != user_id:
             user_chats.append(chat)
     return own_chat, user_chats
-    
+
+def get_last_messages(chats):
+    result = {}
+    for chat in chats:
+        result[chat.id] = Message.query.filter_by(chat_id=chat.id).order_by(Message.created_at.desc()).first()
+    return result    
 
 @chat_app_blueprint.route("/")
 @flask_login.login_required
 def render_home():
     own_chat, user_chats = get_chat_data()
-            
-    return render_template("home.html", own_chat=own_chat, user_chats=user_chats)
+    all_chats = list(user_chats)
+    if own_chat:
+        all_chats.append(own_chat)
+    last_messages = get_last_messages(all_chats)
+    return render_template("home.html", own_chat=own_chat, user_chats=user_chats, last_messages=last_messages)
 
 @chat_app_blueprint.route("/chats/<int:chat_id>/")
 @flask_login.login_required
@@ -54,6 +62,8 @@ def chat_page(chat_id):
             "is_pinned": message.is_pinned
         })
 
-    print(messages_data)
-    
-    return render_template("home.html", active_chat=chat, user_chats=user_chats, own_chat=own_chat, messages_data=messages_data)
+    all_chats = list(user_chats)
+    if own_chat:
+        all_chats.append(own_chat)
+    last_messages = get_last_messages(all_chats)
+    return render_template("home.html", active_chat=chat, user_chats=user_chats, own_chat=own_chat, messages_data=messages_data, last_messages=last_messages)

@@ -18,12 +18,31 @@ def get_allowed_chat_id(data):
         return
     return chat_id
 
+def notify_participants(chat_id, message):
+    participants = ChatMember.query.filter_by(chat_id=chat_id).all()
+    for participant in participants:
+        socket_server.emit("chat_updated",
+            {"chat_id": chat_id, 
+            "text": message.content, 
+            "created_at": message.created_at.isoformat() + "Z"}, 
+            to=f"user_{participant.user_id}")
+
 @socket_server.on("join")
 def on_join(data):
     chat_id = get_allowed_chat_id(data)
     if chat_id is None:
         return
     join_room(str(chat_id))
+    
+
+@socket_server.on("connect")
+def on_connect():
+    user = flask_login.current_user
+    if not user.is_authenticated:
+        return
+    join_room(f"user_{user.id}")
+    print("в личной комнате", user.id)
+    
 
 @socket_server.on("send_message")
 def send_message(data):
@@ -58,6 +77,8 @@ def send_message(data):
     }
     emit("new_message", message_data, to=str(chat_id))
     
+    notify_participants(chat_id, message=message)
+    
 @socket_server.on("leave")
 def leave_chat(data):
     chat_id = get_allowed_chat_id(data)
@@ -85,6 +106,8 @@ def leave_chat(data):
     DATABASE.session.delete(membership)
     
     DATABASE.session.commit()
+    
+    notify_participants(chat_id, message)
 
     leave_room(str(chat_id))
     
@@ -97,6 +120,5 @@ def leave_chat(data):
     }
             
     emit("new_message", leave_data, to=str(chat_id))
-    
-    emit("you_left")
+    emit("you_left", {"chat_id": chat_id}, to=f"user_{flask_login.current_user.id}")
     

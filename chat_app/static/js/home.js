@@ -1,3 +1,5 @@
+const socket = io()
+
 const create_button = document.querySelector(".create_chat_button")
 const delete_button = document.querySelector(".delete_own_chat")
 const create_window = document.querySelector("#create_chat_modal")
@@ -18,6 +20,7 @@ const delete_account_button = document.querySelector(".delete_account_block")
 const delete_account_confirm = delete_account_modal.querySelector(".modal_confirm")
 
 const chat_template = document.querySelector("#chat_card_template")
+const empty_chat_card_template = document.getElementById("empty_chat_card_template")
 const chats_list = document.querySelector(".chats_list")
 
 const settings_modal = document.getElementById("settings_modal")
@@ -69,6 +72,17 @@ function renderSearchResults(chats) {
 
     });
 }
+
+function formatTime(iso) {
+    const time = new Date(iso)
+    return time.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true })
+}
+
+document.querySelectorAll(".chat_time").forEach((item) => {
+    if (item.dataset.time) {
+        item.textContent = formatTime(item.dataset.time)
+    }
+})
 
 delete_image_button.addEventListener('click', async () => {
     try{
@@ -321,3 +335,34 @@ modal_close_buttons.forEach(button => {
         modal.close()
     })
 });
+
+socket.on("you_joined", (data) => {
+    console.log("you_joined", data)
+    const href = `/chats/${data.chat_id}/`
+    if (document.querySelector(`a[href="${href}"]`)) return
+
+    const clone = empty_chat_card_template.content.cloneNode(true)
+    clone.querySelector(".chat_link").href = href
+    clone.querySelector(".chat_avatar").textContent = data.name.slice(0, 2).toUpperCase()
+    clone.querySelector("h3").textContent = data.name
+    chats_list.append(clone)
+})
+
+socket.on("you_left", (data) => {
+    const href = `/chats/${data.chat_id}/`
+    if (window.location.pathname === href) {
+        window.location.href = "/"
+    }
+    else {
+        const chat_link = document.querySelector(`a[href="/chats/${data.chat_id}/"]`)
+        if (chat_link) chat_link.remove()
+    }
+})
+
+socket.on("chat_updated", (data) => {
+    const link = document.querySelector(`a[href="/chats/${data.chat_id}/"]`)
+    if (!link) return
+
+    link.querySelector(".chat_last_message").textContent = data.text
+    link.querySelector(".chat_time").textContent = formatTime(data.created_at)
+})

@@ -44,6 +44,7 @@
 
             <section class="own_chat">
                 {% if own_chat %}
+                {% set last = last_messages.get(own_chat.id) %}
                 <div class="own_chat_header">
                     <h3>Ваш чат</h3>
                     <button class="delete_own_chat"><img src="{{ url_for('static', filename='images/trash.png') }}" alt="Видалити чат"></button>
@@ -54,9 +55,9 @@
                     <div class="chat_info">
                         <div class="chat_info_header">
                             <h3>{{ own_chat.name }}</h3>
-                            <p>12m ago</p>
+                            <p class="chat_time" data-time="{{ last.created_at.isoformat() ~ 'Z' if last else '' }}"></p>
                         </div>
-                        <p class="chat_last_message">Повідомлень поки немає</p>
+                        <p class="chat_last_message">{{ last.content if last else "Повідомлень поки немає" }}</p>
                     </div>
                 </div>
                 </a>
@@ -67,15 +68,16 @@
 
             <section class="chats_list">
                 {% for chat in user_chats %}
+                {% set last = last_messages.get(chat.id) %}
                 <a href="{{ url_for('chat.chat_page', chat_id=chat.id) }}" class="chat_link">
                     <div class="chat_card">
                         <div class="chat_avatar">{{ chat.name[:2] | upper }}</div>
                         <div class="chat_info">
                             <div class="chat_info_header"> 
                                 <h3>{{ chat.name }}</h3>
-                                <p>12m ago</p>
+                                <p class="chat_time" data-time="{{ last.created_at.isoformat() ~ 'Z' if last else '' }}"></p>
                             </div>
-                            <p class="chat_last_message">Повідомлень поки немає</p>
+                            <p class="chat_last_message">{{ last.content if last else "Повідомлень поки немає" }}</p>
                         </div>
                     </div>
                 </a>
@@ -91,13 +93,26 @@
                     <button type="button" class="search_in_chat" >
                         <img src="{{ url_for('static', filename='images/search.png') }}" alt="search in chat">
                     </button>
+                    
                     <button type="button" class="chat_menu_button">
                         <img src="{{ url_for('static', filename='images/spots.png') }}" alt="more">
                     </button>
                 </div>
+
+                <div id="search_message_bar" hidden>
+                    <input id="search_message_input" placeholder="Пошук в чаті...">
+                    <span id="search_message_counter"></span>
+                    <button id="search_message_prev">↑</button>
+                    <button id="search_message_next">↓</button>
+                    <button id="search_message_close">✕</button>
+                </div>
+
                 <div class="messages_container">
                     
                 </div>
+
+                <button id="scroll_bottom_button" hidden>↓</button>
+
                 <div class="message_input_container">
                     <form class="message_form">
                         <button type="button"><img src="{{ url_for('static', filename='images/smile.png') }}" alt="smiles"></button>
@@ -261,10 +276,25 @@
         </div>
     </template>
 
+    <template id="empty_chat_card_template">
+        <a class="chat_link">
+            <div class="chat_card">
+                <div class="chat_avatar"></div>
+                <div class="chat_info">
+                    <div class="chat_info_header"> 
+                        <h3></h3>
+                        <p>12m ago</p>
+                    </div>
+                    <p class="chat_last_message">Повідомлень поки немає</p>
+                </div>
+            </div>
+        </a>
+    </template>
 
+
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
     <script src="{{ url_for('chat.static', filename='js/home.js') }}"></script>
     {% if active_chat %}
-    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
     <script type="application/json" id="messages_data">{{ messages_data | tojson }}</script>
     <script src="{{ url_for('chat.static', filename='js/chat.js') }}"></script>
     {% endif %}
