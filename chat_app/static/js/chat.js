@@ -182,7 +182,7 @@ messages.forEach((message) => {
 });
 scrollToBottom()
 
-chat_menu_button.addEventListener("click", () => {
+chat_menu_button?.addEventListener("click", () => {
     leave_chat_modal.showModal()
 })
 
