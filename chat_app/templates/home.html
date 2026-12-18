@@ -85,44 +85,9 @@
             </section>
         </aside>
 
-        {% if active_chat %}
         <section class="chat_content">
-            <div class="chat" data-chat-id='{{ active_chat.id }}' data-user-id='{{ current_user.id }}'>
-                <div class="chat_header">
-                    <h3 class="chat_name_header">{{ active_chat.name }}</h3> {# название чата #}
-                    <button type="button" class="search_in_chat" >
-                        <img src="{{ url_for('static', filename='images/search.png') }}" alt="search in chat">
-                    </button>
-                    
-                    <button type="button" class="chat_menu_button">
-                        <img src="{{ url_for('static', filename='images/spots.png') }}" alt="more">
-                    </button>
-                </div>
-
-                <div id="search_message_bar" hidden>
-                    <input id="search_message_input" placeholder="Пошук в чаті...">
-                    <span id="search_message_counter"></span>
-                    <button id="search_message_prev">↑</button>
-                    <button id="search_message_next">↓</button>
-                    <button id="search_message_close">✕</button>
-                </div>
-
-                <div class="messages_container">
-                    
-                </div>
-
-                <button id="scroll_bottom_button" hidden>↓</button>
-
-                <div class="message_input_container">
-                    <form class="message_form">
-                        <button type="button"><img src="{{ url_for('static', filename='images/smile.png') }}" alt="smiles"></button>
-                        <input class="message_input" type="text" placeholder="Введіть повідомлення..." autocomplete="off">
-                        <button type="submit" class="send_button"><img src="{{ url_for('static', filename='images/send.png') }}" alt="send"></button> 
-                    </form>
-                </div>
-            </div>
+            {% block chat %}{% endblock %}
         </section>
-        {% endif %}
 
         <aside class="users_sidebar">
 
@@ -158,19 +123,7 @@
         </div>
     </dialog>
 
-    <dialog class="modal" id="leave_chat_modal">
-        <div class="modal_header">
-            <h3>Вийти з чату?</h3>
-            <button class="modal_close" type="button"><img src="{{ url_for('static', filename='images/cross.png') }}" alt="Закрити"></button>
-        </div>
-        <div class="modal_body">
-            <p>Ви впевнені, що хочете вийти з цього чату?</p>
-        </div>
-        <div class="modal_actions">
-            <button class="modal_cancel" type="button">Скасувати</button>
-            <button class="modal_confirm" type="button">Вийти</button>
-        </div>
-    </dialog>
+    {% block chat_modals %}{% endblock %}
 
     <dialog class="modal" id="join_chat_modal">
         <div class="modal_header">
@@ -260,22 +213,6 @@
         </div>
     </template>
     
-    <template id="message_template">
-        <div class="message">
-            <div class="message_avatar"></div>
-            <div class="message_content">
-                <div class="message_info">
-                    <!-- Имя и время -->
-                    <span class="message_author"></span>
-                    <span class="message_time"></span>
-                </div>
-                <div class="message_text">
-                    <!-- Текст сообщения -->
-                </div>
-            </div>
-        </div>
-    </template>
-
     <template id="empty_chat_card_template">
         <a class="chat_link">
             <div class="chat_card">
@@ -294,9 +231,6 @@
 
     <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
     <script src="{{ url_for('chat.static', filename='js/home.js') }}"></script>
-    {% if active_chat %}
-    <script type="application/json" id="messages_data">{{ messages_data | tojson }}</script>
-    <script src="{{ url_for('chat.static', filename='js/chat.js') }}"></script>
-    {% endif %}
+    {% block chat_scripts %}{% endblock %}
 
 {% endblock %}

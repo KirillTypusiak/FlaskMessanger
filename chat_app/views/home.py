@@ -66,4 +66,4 @@ def chat_page(chat_id):
     if own_chat:
         all_chats.append(own_chat)
     last_messages = get_last_messages(all_chats)
-    return render_template("home.html", active_chat=chat, user_chats=user_chats, own_chat=own_chat, messages_data=messages_data, last_messages=last_messages)
+    return render_template("chat.html", active_chat=chat, user_chats=user_chats, own_chat=own_chat, messages_data=messages_data, last_messages=last_messages)
