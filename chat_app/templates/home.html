@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block links %} 
+    <link rel="stylesheet" href="{{ url_for('chat.static', filename='css/members.css') }}">
     <link rel="stylesheet" href= "{{ url_for('chat.static', filename='css/home.css')}}">
 {% endblock %}
 
@@ -125,7 +126,11 @@
         {% endif %}
 
         <aside class="users_sidebar">
-
+            {% if active_chat %}
+                {% with members=active_chat.users %}
+                    {% include "members.html" %}
+                {% endwith %}
+            {% endif %}
         </aside>
     </div>
 
@@ -297,6 +302,7 @@
     {% if active_chat %}
     <script type="application/json" id="messages_data">{{ messages_data | tojson }}</script>
     <script src="{{ url_for('chat.static', filename='js/chat.js') }}"></script>
+    <script src="{{ url_for('chat.static', filename='js/members.js') }}"></script>
     {% endif %}
 
 {% endblock %}
