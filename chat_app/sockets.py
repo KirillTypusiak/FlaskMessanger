@@ -3,6 +3,16 @@ from flask_socketio import join_room, emit, leave_room
 import flask_login
 from app.models import ChatMember, Message, Chat
 from app.database import DATABASE
+from flask import render_template
+
+
+@socket_server.on("get_members")
+def get_members(data):
+    chat_id = get_allowed_chat_id(data)
+    if chat_id is None:
+        return
+    chat = DATABASE.session.get(Chat, chat_id)
+    return render_template("members.html", members=chat.users)
 
 def get_allowed_chat_id(data):
     if not flask_login.current_user.is_authenticated:
@@ -110,6 +120,7 @@ def leave_chat(data):
     notify_participants(chat_id, message)
 
     leave_room(str(chat_id))
+    emit("members_changed", {"chat_id": chat_id}, to=str(chat_id))
     
     leave_data = {
         "author": f"{flask_login.current_user.first_name or ''} {flask_login.current_user.last_name or ''}", 

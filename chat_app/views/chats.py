@@ -173,6 +173,7 @@ def join_chat():
         }
         
         socket_server.emit("new_message", join_data, to=str(chat_id))
+        socket_server.emit("members_changed", {"chat_id": chat_id}, to=str(chat_id))
         socket_server.emit("you_joined", {"chat_id": chat_id, "name": chat.name}, to=f"user_{user_id}")
         
         return flask.jsonify({

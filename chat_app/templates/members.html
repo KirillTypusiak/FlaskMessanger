@@ -1,0 +1,19 @@
+<div class="members_header">
+    <h3>Користувачі</h3>
+    <p>Учасників: {{ members|length }} · Онлайн: <span id="members_online">—</span></p>
+</div>
+{% for user in members %}
+    {% set first = user.first_name or '' %}
+    {% set last = user.last_name or '' %}
+    {% set name = (first ~ ' ' ~ last)|trim or user.username or ('Користувач #' ~ user.id) %}
+    <div class="member_row">
+        <div class="member_avatar">
+            {{ ((first[:1] ~ last[:1]) or name[:1])|upper }}
+            {% if user.avatar_path %}
+                <img src="{{ url_for('static', filename=user.avatar_path) }}" alt="" onerror="this.remove()">
+            {% endif %}
+            <span class="member_status" data-user-id="{{ user.id }}" title="Статус невідомий"></span>
+        </div>
+        <span>{{ name }}</span>
+    </div>
+{% endfor %}
