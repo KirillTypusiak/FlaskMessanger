@@ -199,3 +199,139 @@ message_form.addEventListener("submit", (event) => {
     message_input.value = ""
 })
 
+
+const users = JSON.parse(document.querySelector("#users_data").textContent)
+const users_list = document.querySelector(".users_list")
+const user_template = document.getElementById("user_template")
+const users_counter = document.querySelector(".users_counter")
+const users_online = document.querySelector(".users_online")
+
+function renderUser(user) {
+    const node = user_template.content.cloneNode(true)
+    node.querySelector(".user_name").textContent = user.name
+    
+    const avatar = node.querySelector(".user_avatar")
+
+    fillAvatar(avatar, user)
+
+    node.querySelector(".user_status").classList.toggle("status_online", user.active)
+    node.querySelector(".user_card").dataset.userId = user.id
+    node.querySelector(".user_card").classList.toggle("user_own", user.id === user_id)
+
+    users_list.append(node)
+}
+
+function shortTitle(title) {
+    const words = title.trim().split(" ").filter(Boolean)
+    return words.slice(0, 2).map(word => word[0]).join("").toUpperCase() || "?"
+}
+
+function updateCounters() {
+    users_counter.textContent = `${users_list.querySelectorAll(".user_card").length} користувача`
+    users_online.textContent = `${users_list.querySelectorAll(".status_online").length} онлайн`
+}
+
+users.forEach(renderUser)
+updateCounters()
+
+const user_name_info = document.querySelector(".user_name_info")
+const user_username_info = document.querySelector(".user_username_info")
+const user_info = document.querySelector(".user_info")
+const user_info_close = document.querySelector(".user_info_close")
+const user_info_birthdate = document.querySelector(".user_info_birthdate")
+const user_info_gender = document.querySelector(".user_info_gender")
+
+user_info_close.addEventListener('click', () => {
+    user_info.hidden = true
+})
+
+users_list.addEventListener("click", (event) => {
+    const row = event.target.closest(".user_card")
+    if (!row) return
+
+    const contact = users.find((item) => item.id === Number(row.dataset.userId))
+
+    user_info.dataset.userId = contact.id
+
+    const user_avatar_info = user_info.querySelector(".user_avatar_info")
+    user_avatar_info.replaceChildren()          // убрать аватар прошлого пользователя
+    fillAvatar(user_avatar_info, contact)
+
+    const dot = document.createElement("span")
+    dot.className = "user_status"
+    dot.classList.toggle("status_online", row.querySelector(".user_status").classList.contains("status_online"))
+    user_avatar_info.append(dot)
+
+    user_name_info.textContent = contact.name
+    user_username_info.textContent = contact.username ? `@${contact.username}` : ""
+    user_info_birthdate.textContent = format_birthdate(contact.birth_date)
+    user_info_gender.textContent = contact.gender === null ? "—" : contact.gender ? "Чоловік" : "Жінка"
+    user_info.hidden = false
+})
+
+function get_age(iso) {
+    const founded = new Date(iso)
+    const today = new Date()
+
+    let years = today.getFullYear() - founded.getFullYear()
+    const had_anniversary =
+        today.getMonth() > founded.getMonth() ||
+        (today.getMonth() === founded.getMonth() && today.getDate() >= founded.getDate())
+
+    if (!had_anniversary) years -= 1
+    return years
+}
+
+function format_birthdate(iso) {
+    if (!iso) return "—"
+
+    const date = new Date(iso).toLocaleDateString("uk-UA", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC"
+    })
+
+    return `${date} (${get_age(iso)} років)`
+}
+
+function fillAvatar(avatar, user) {
+    if (user.avatar) {
+        const img = document.createElement("img")
+        img.src = user.avatar
+        avatar.prepend(img)
+    } else {
+        avatar.prepend(shortTitle(user.name))
+    }
+    avatar.style.backgroundColor = colors[user.id % colors.length]
+}
+
+
+socket.on("user_status", (data) => {
+    const card = users_list.querySelector(`.user_card[data-user-id="${data.user_id}"]`)
+    if (!card) return
+
+    card.querySelector(".user_status").classList.toggle("status_online", data.online)
+
+    if (!user_info.hidden && Number(user_info.dataset.userId) === data.user_id) {
+        user_info.querySelector(".user_status").classList.toggle("status_online", data.online)
+    }
+    updateCounters()
+})
+
+socket.on("user_joined", (user) => {
+    if (users_list.querySelector(`.user_card[data-user-id="${user.id}"]`)) return
+    users.push(user)
+    renderUser(user)
+    updateCounters()
+})
+
+socket.on("user_left", (data) => {
+    const card = users_list.querySelector(`.user_card[data-user-id="${data.user_id}"]`)
+    if (card) card.remove()
+
+    if (!user_info.hidden && Number(user_info.dataset.userId) === data.user_id) {
+        user_info.hidden = true
+    }
+    updateCounters()
+})

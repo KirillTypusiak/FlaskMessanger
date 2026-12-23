@@ -1,9 +1,10 @@
-from flask import render_template
+from flask import render_template, url_for
 import flask
 from ..app import chat_app_blueprint
 import flask_login
 from app.models import Chat, ChatMember, Message
 from app.database import DATABASE
+from chat_app.sockets import is_online
 
 def get_chat_data():
     user_id = flask_login.current_user.id
@@ -38,6 +39,8 @@ def render_home():
 @chat_app_blueprint.route("/chats/<int:chat_id>/")
 @flask_login.login_required
 def chat_page(chat_id):
+    users_data = []
+    
     chat = DATABASE.session.get(Chat, chat_id)
     own_chat, user_chats = get_chat_data()
     user_id = flask_login.current_user.id
@@ -66,4 +69,22 @@ def chat_page(chat_id):
     if own_chat:
         all_chats.append(own_chat)
     last_messages = get_last_messages(all_chats)
-    return render_template("home.html", active_chat=chat, user_chats=user_chats, own_chat=own_chat, messages_data=messages_data, last_messages=last_messages)
+    
+    for member in chat.users:
+        users_data.append({
+            "id": member.id,
+            "name": f"{member.first_name or ''} {member.last_name or ''}".strip(),
+            "username": member.username or '',
+            "avatar": url_for("static", filename=member.avatar_path) if member.avatar_path else None,
+            "birth_date": member.birth_date.isoformat() if member.birth_date else None,
+            "gender": member.gender,
+            "active": member.id == flask_login.current_user.id or is_online(member.id),
+        })
+    return render_template(
+        "home.html",
+        active_chat=chat, 
+        user_chats=user_chats, 
+        own_chat=own_chat, 
+        messages_data=messages_data, 
+        last_messages=last_messages,
+        users_data=users_data)

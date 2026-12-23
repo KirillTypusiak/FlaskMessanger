@@ -122,11 +122,32 @@
                 </div>
             </div>
         </section>
-        {% endif %}
-
+        
         <aside class="users_sidebar">
-
+            <div class="users_header">
+                <h3 class="users_header_title">Користувачі</h3>
+                <div class="counters">
+                    <img src="{{ url_for('static', filename='images/people.svg') }}" alt="people">
+                    <span class="users_counter"></span>
+                    <img src="{{ url_for('static', filename='images/people.svg') }}" alt="people">
+                    <span class="users_online"></span>
+                </div>
+            </div>
+            <div class="users_list">
+                
+            </div>
+            <div hidden class="user_info">
+                <button class="user_info_close" type="button"><img src="{{ url_for('static', filename='images/cross.png') }}" alt="Закрити"></button>
+                <div class="user_avatar_info user_avatar"></div>
+                <p class="user_name_info"></p>
+                <p class="user_username_info"></p>
+                <p class="user_info_birthdate_title">Дата народження</p>
+                <p class="user_info_birthdate"></p>
+                <p class="user_info_gender_title">Стать</p>
+                <p class="user_info_gender"></p>
+            </div>
         </aside>
+        {% endif %}
     </div>
 
     <dialog class="modal" id="create_chat_modal">
@@ -291,10 +312,19 @@
         </a>
     </template>
 
+    <template id="user_template">
+        <div class="user_card">
+            <div class="user_avatar">
+                <span class="user_status"></span>
+            </div>
+            <p class="user_name"></p>
+        </div>
+    </template>
 
     <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
     <script src="{{ url_for('chat.static', filename='js/home.js') }}"></script>
     {% if active_chat %}
+    <script type="application/json" id="users_data">{{ users_data | tojson }}</script>
     <script type="application/json" id="messages_data">{{ messages_data | tojson }}</script>
     <script src="{{ url_for('chat.static', filename='js/chat.js') }}"></script>
     {% endif %}

@@ -11,7 +11,8 @@ from PIL import ImageOps
 import uuid
 from pathlib import Path
 from app.settings import socket_server
-from ..sockets import notify_participants
+from ..sockets import notify_participants, serialize_user
+
 
 @chat_app_blueprint.route("/create_chat", methods=["POST"])
 @flask_login.login_required
@@ -172,6 +173,7 @@ def join_chat():
             "is_pinned": True
         }
         
+        socket_server.emit("user_joined", serialize_user(flask_login.current_user), to=str(chat_id))
         socket_server.emit("new_message", join_data, to=str(chat_id))
         socket_server.emit("you_joined", {"chat_id": chat_id, "name": chat.name}, to=f"user_{user_id}")
         
