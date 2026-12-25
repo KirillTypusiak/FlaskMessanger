@@ -228,11 +228,23 @@ function shortTitle(title) {
 
 function updateCounters() {
     users_counter.textContent = `${users_list.querySelectorAll(".user_card").length} користувача`
-    users_online.textContent = `${users_list.querySelectorAll(".status_online").length} онлайн`
+}
+
+function showOnlineCount(count) {
+    users_online.textContent = `${count} онлайн`
+}
+
+function setUserStatus(card, online) {
+    card.querySelector(".user_status").classList.toggle("status_online", online)
+
+    if (!user_info.hidden && user_info.dataset.userId === card.dataset.userId) {
+        user_info.querySelector(".user_status").classList.toggle("status_online", online)
+    }
 }
 
 users.forEach(renderUser)
 updateCounters()
+showOnlineCount(users.filter(user => user.active).length)
 
 const user_name_info = document.querySelector(".user_name_info")
 const user_username_info = document.querySelector(".user_username_info")
@@ -309,14 +321,19 @@ function fillAvatar(avatar, user) {
 
 socket.on("user_status", (data) => {
     const card = users_list.querySelector(`.user_card[data-user-id="${data.user_id}"]`)
-    if (!card) return
+    if (card) setUserStatus(card, data.online)
+})
 
-    card.querySelector(".user_status").classList.toggle("status_online", data.online)
+// повний список приходить після кожного підключення, зокрема після втрати зв'язку
+socket.on("online_users", (data) => {
+    users_list.querySelectorAll(".user_card").forEach((card) => {
+        setUserStatus(card, data.user_ids.includes(Number(card.dataset.userId)))
+    })
+    showOnlineCount(data.count)
+})
 
-    if (!user_info.hidden && Number(user_info.dataset.userId) === data.user_id) {
-        user_info.querySelector(".user_status").classList.toggle("status_online", data.online)
-    }
-    updateCounters()
+socket.on("online_count", (data) => {
+    showOnlineCount(data.count)
 })
 
 socket.on("user_joined", (user) => {

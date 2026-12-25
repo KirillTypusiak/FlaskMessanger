@@ -7,7 +7,8 @@ main_app = flask.Flask(
     import_name = "app",
 )
 
-socket_server = SocketIO(main_app)
+# якщо зв'язок обірвався без закриття сокета, сервер помітить це приблизно за 20 секунд
+socket_server = SocketIO(main_app, ping_interval=10, ping_timeout=10)
 
 main_app.config["MAX_CONTENT_LENGTH"] = 6 * 1024 * 1024
 @main_app.errorhandler(413)

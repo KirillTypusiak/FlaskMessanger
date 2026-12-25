@@ -11,7 +11,7 @@ from PIL import ImageOps
 import uuid
 from pathlib import Path
 from app.settings import socket_server
-from ..sockets import notify_participants, serialize_user
+from ..sockets import notify_participants, send_online_count, serialize_user
 
 
 @chat_app_blueprint.route("/create_chat", methods=["POST"])
@@ -174,6 +174,7 @@ def join_chat():
         }
         
         socket_server.emit("user_joined", serialize_user(flask_login.current_user), to=str(chat_id))
+        send_online_count(chat_id)
         socket_server.emit("new_message", join_data, to=str(chat_id))
         socket_server.emit("you_joined", {"chat_id": chat_id, "name": chat.name}, to=f"user_{user_id}")
         
@@ -286,6 +287,7 @@ def delete_account():
         
         user = flask_login.current_user
         avatar = user.avatar_path
+        chat_ids = [chat.id for chat in user.chats if chat.owner_id != user_id]
         
         if own_chat:
             DATABASE.session.delete(own_chat)
@@ -293,6 +295,10 @@ def delete_account():
         DATABASE.session.delete(user)
         DATABASE.session.commit()
         flask_login.logout_user()
+        
+        for chat_id in chat_ids:
+            socket_server.emit("user_left", {"user_id": user_id}, to=str(chat_id))
+            send_online_count(chat_id)
     except SQLAlchemyError:
         DATABASE.session.rollback()
         flask.current_app.logger.exception("Failed to delete account")
