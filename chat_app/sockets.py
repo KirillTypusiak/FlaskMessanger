@@ -1,12 +1,19 @@
-from app.settings import socket_server
+from threading import RLock
+from app.settings import main_app, socket_server
 from flask_socketio import join_room, emit, leave_room
 import flask_login
 from app.models import ChatMember, Message, Chat
 from app.database import DATABASE
 from flask import request, url_for
 
-connections = {}
-online_counts = {}
+# скільки секунд чекати нове з'єднання, перш ніж вважати користувача офлайн
+# (щоб перехід між сторінками та оновлення не змінювали статус)
+OFFLINE_DELAY = 2
+
+connections = {}        # sid -> user_id
+user_sids = {}          # user_id -> sid усіх відкритих вкладок
+online_users = set()
+status_lock = RLock()
 
 def get_allowed_chat_id(data):
     if not flask_login.current_user.is_authenticated:
@@ -32,14 +39,30 @@ def notify_participants(chat_id, message):
             to=f"user_{participant.user_id}")
         
 def is_online(user_id) -> bool:
-    return user_id in online_counts
+    return user_id in online_users
+
+def get_online_ids(chat_id):
+    members = ChatMember.query.filter_by(chat_id=chat_id).all()
+    return [member.user_id for member in members if is_online(member.user_id)]
+
+def send_online_count(chat_id):
+    with status_lock:
+        socket_server.emit(
+            "online_count",
+            {"chat_id": chat_id, "count": len(get_online_ids(chat_id))},
+            to=str(chat_id)
+        )
 
 @socket_server.on("join")
 def on_join(data):
     chat_id = get_allowed_chat_id(data)
     if chat_id is None:
         return
-    join_room(str(chat_id))
+    with status_lock:
+        join_room(str(chat_id))
+        # актуальний стан для вкладки, яка щойно підключилась або відновила зв'язок
+        online_ids = get_online_ids(chat_id)
+        emit("online_users", {"chat_id": chat_id, "user_ids": online_ids, "count": len(online_ids)})
     
 def change_status(user_id, online):
     chat_ids = [m.chat_id for m in ChatMember.query.filter_by(user_id=user_id).all()]
@@ -49,6 +72,15 @@ def change_status(user_id, online):
             {"user_id": user_id, "online": online},
             to=str(chat_id)
         )
+        send_online_count(chat_id)
+
+def go_offline(user_id):
+    socket_server.sleep(OFFLINE_DELAY)
+    with main_app.app_context(), status_lock:
+        if user_id in user_sids or not is_online(user_id):
+            return
+        online_users.discard(user_id)
+        change_status(user_id, False)
 
 def serialize_user(user):
     return {
@@ -66,22 +98,25 @@ def on_connect():
     user = flask_login.current_user
     if not user.is_authenticated:
         return
-    connections[request.sid] = user.id
-    was_online = not is_online(user.id)
-    online_counts[user.id] = online_counts.get(user.id, 0) + 1
-    if was_online:
-        change_status(user.id, True)
+    with status_lock:
+        connections[request.sid] = user.id
+        user_sids.setdefault(user.id, set()).add(request.sid)
+        if not is_online(user.id):
+            online_users.add(user.id)
+            change_status(user.id, True)
     join_room(f"user_{user.id}")
     
 @socket_server.on("disconnect")
 def on_disconnect():
-    user_id = connections.pop(request.sid, None)
-    if user_id is None:
-        return
-    online_counts[user_id] -= 1
-    if online_counts[user_id] == 0:
-        del online_counts[user_id]
-        change_status(user_id, False)
+    with status_lock:
+        user_id = connections.pop(request.sid, None)
+        if user_id is None:
+            return
+        user_sids[user_id].discard(request.sid)
+        if user_sids[user_id]:
+            return
+        del user_sids[user_id]
+    socket_server.start_background_task(go_offline, user_id)
 
 @socket_server.on("send_message")
 def send_message(data):
@@ -159,6 +194,7 @@ def leave_chat(data):
     }
     
     emit("user_left", {"user_id": user_id}, to=str(chat_id))
+    send_online_count(chat_id)
     emit("new_message", leave_data, to=str(chat_id))
     emit("you_left", {"chat_id": chat_id}, to=f"user_{flask_login.current_user.id}")
     
